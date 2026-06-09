@@ -1,0 +1,15 @@
+# Local build output
+/add-flatpak
+
+# Snapcraft build output
+/*.snap
+/parts/
+/prime/
+/stage/
+/snap/.snapcraft/
+
+# Logs and editor state
+*.log
+*~
+/.idea/
+/.vscode/

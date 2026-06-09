@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Add Flatpak Initial Setup
+GenericName=Flatpak setup helper
+Comment=Prepare the Flatpak enablement launcher
+Exec=add-flatpak
+Icon=${SNAP}/meta/gui/add-flatpak.png
+Terminal=false
+Categories=System;Settings;

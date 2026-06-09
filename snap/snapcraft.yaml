@@ -1,0 +1,43 @@
+name: add-flatpak
+base: core24
+version: "0.1.0"
+summary: Add Flatpak support to Ubuntu
+license: MIT
+description: |
+  Add Flatpak is a small setup helper for Ubuntu desktop systems.
+
+  The confined snap prepares a user-launched helper. The helper then runs
+  outside snap confinement so it can clearly explain and perform the host
+  package-management steps needed to install Flatpak and enable Flathub.
+grade: devel
+confinement: strict
+
+apps:
+  add-flatpak:
+    command: bin/add-flatpak
+    extensions:
+      - gnome
+    plugs:
+      - desktop
+      - desktop-legacy
+      - home
+      - wayland
+      - x11
+      - opengl
+
+parts:
+  add-flatpak:
+    plugin: go
+    source: .
+    build-snaps:
+      - go/1.22/stable
+    build-packages:
+      - gcc
+      - libgl1-mesa-dev
+      - libx11-dev
+      - libxcursor-dev
+      - libxi-dev
+      - libxinerama-dev
+      - libxrandr-dev
+      - libxxf86vm-dev
+      - pkg-config
