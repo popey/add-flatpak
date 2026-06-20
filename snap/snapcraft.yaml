@@ -9,7 +9,7 @@ description: |
   The confined snap prepares a user-launched helper. The helper then runs
   outside snap confinement so it can clearly explain and perform the host
   package-management steps needed to install Flatpak and enable Flathub.
-grade: devel
+grade: stable
 confinement: strict
 
 apps:
