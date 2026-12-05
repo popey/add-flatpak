@@ -1,5 +1,7 @@
 name: add-flatpak
-base: core24
+# The Desktop helper runs outside the snap, so link against the oldest
+# supported host's libc (Ubuntu 22.04).
+base: core22
 version: "0.1.0"
 summary: Add Flatpak support to Ubuntu
 license: MIT
@@ -30,7 +32,7 @@ parts:
     plugin: go
     source: .
     build-snaps:
-      - go/1.22/stable
+      - go/1.25/stable
     build-packages:
       - gcc
       - libgl1-mesa-dev

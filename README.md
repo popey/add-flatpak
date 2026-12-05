@@ -93,11 +93,15 @@ If the Desktop says the launcher is not trusted, right-click **Enable Flatpak** 
 - UI toolkit: Fyne
 - Package format: snap
 - Snap confinement: strict
-- Snap base: `core24`
+- Snap base: `core22`
 - Privilege prompt: `pkexec`
 - License: MIT
 
 The older shell implementation was only a prototype. The Go implementation is now the maintained version.
+
+The helper runs directly on the host outside the snap runtime, so it must be built against Ubuntu 22.04, the oldest supported release. Keep the `core22` base unless the supported host releases change; building on a newer base can introduce GLIBC requirements that prevent the helper from starting on 22.04.
+
+The desktop selection is passed explicitly to the privileged helper because `pkexec` clears desktop session environment variables. The helper still detects the host OS and installed packages itself before running setup.
 
 The app shells out to stable host commands such as `apt`, `flatpak`, `dpkg-query`, and `snap`. It does not use apt or snap APIs directly. This keeps the implementation understandable and avoids depending on unstable or distro-specific Go bindings.
 
@@ -128,6 +132,8 @@ DISPLAY=:0 snap run add-flatpak
 ```
 
 ## Validation
+
+See [TESTING.md](TESTING.md) for the desktop regression checklist, including the Ubuntu 22.04 helper launch and GNOME Software installation checks.
 
 Useful development checks:
 

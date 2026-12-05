@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
 
 	"github.com/popey/add-flatpak/internal/setup"
@@ -43,6 +42,7 @@ func main() {
 	var cleanupButton *widget.Button
 
 	var currentPlan setup.SetupPlan
+	var currentDesktop string
 	currentOptions := setup.DefaultSetupOptions()
 
 	refreshRunState := func() {
@@ -66,6 +66,7 @@ func main() {
 	runCheck := func() setup.SetupPlan {
 		updateOptions()
 		state := setup.DetectSystemState()
+		currentDesktop = state.Desktop
 		plan := setup.BuildSetupPlanWithOptions(state, currentOptions)
 		currentPlan = plan
 		statusLabel.SetText("Status: " + plan.Summary)
@@ -155,6 +156,7 @@ func main() {
 		statusLabel.SetText("Status: running setup")
 		plan := currentPlan
 		options := currentOptions
+		desktop := currentDesktop
 		go func() {
 			executable, exeErr := os.Executable()
 			if exeErr != nil {
@@ -164,7 +166,10 @@ func main() {
 				refreshRunState()
 				return
 			}
-			command := setup.PrivilegedSetupCommand(executable, options)
+			command := setup.PrivilegedSetupCommand(executable, setup.PrivilegedSetupOptions{
+				SetupOptions: options,
+				Desktop:      desktop,
+			})
 			runOutput := setup.OSCommandExecutor{}.Execute(command)
 			output := renderSetupPlan(plan) + "\n\n$ " + strings.Join(command, " ") + "\n"
 			if runOutput.Stdout != "" {
@@ -256,7 +261,7 @@ func runPrivilegedSetupCLI(args []string) int {
 		fmt.Fprintln(os.Stderr, "privileged setup must run as root")
 		return 1
 	}
-	options, err := parsePrivilegedSetupOptions(args)
+	options, err := setup.ParsePrivilegedSetupOptions(args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
@@ -271,34 +276,6 @@ func runPrivilegedSetupCLI(args []string) int {
 		return 1
 	}
 	return 0
-}
-
-func parsePrivilegedSetupOptions(args []string) (setup.SetupOptions, error) {
-	options := setup.DefaultSetupOptions()
-	for _, arg := range args {
-		key, value, ok := strings.Cut(arg, "=")
-		if !ok {
-			return options, fmt.Errorf("invalid option %q", arg)
-		}
-		enabled, err := strconv.ParseBool(value)
-		if err != nil {
-			return options, fmt.Errorf("invalid value for %s: %s", key, value)
-		}
-		switch key {
-		case "--add-flathub":
-			options.AddFlathub = enabled
-		case "--install-app-store":
-			options.InstallAppStore = enabled
-		case "--install-gnome-software":
-			options.InstallGnomeSoftware = enabled
-		default:
-			return options, fmt.Errorf("unknown option %q", key)
-		}
-	}
-	if !options.InstallAppStore {
-		options.InstallGnomeSoftware = false
-	}
-	return options, nil
 }
 
 func renderSetupPlan(plan setup.SetupPlan) string {
