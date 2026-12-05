@@ -133,6 +133,8 @@ DISPLAY=:0 snap run add-flatpak
 
 ## Validation
 
+See [TESTING.md](TESTING.md) for the desktop regression checklist, including the Ubuntu 22.04 helper launch and GNOME Software installation checks.
+
 Useful development checks:
 
 ```bash
